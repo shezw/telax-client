@@ -7,13 +7,17 @@
     "frontendDist": "../ui"
   },
   "app": {
+    "security": {
+      "csp": null
+    },
     "windows": [
       {
+        "label": "main",
         "title": "TelaX Studio // Multi-Device AIGC Matrix",
         "width": 1440,
         "height": 900,
-        "minWidth": 1180,
-        "minHeight": 760,
+        "minWidth": 960,
+        "minHeight": 640,
         "backgroundColor": "#08090B"
       }
     ]
