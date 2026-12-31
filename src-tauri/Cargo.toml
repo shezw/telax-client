@@ -12,6 +12,10 @@ description = "TelaX Studio Multi-Device AIGC Desktop Client"
 authors = ["shezw <hello@shezw.com>"]
 edition = "2021"
 
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
