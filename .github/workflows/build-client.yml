@@ -1,0 +1,58 @@
+# telax-client
+# .github/workflows/build-client.yml    2026-12-31
+#
+# @link    : https://github.com/shezw/telax-client
+# @author  : shezw
+# @email   : hello@shezw.com
+
+name: Build TelaX Desktop Client (6 Targets)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build-tauri:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macos-arm64
+            os: macos-latest
+            target: aarch64-apple-darwin
+          - label: macos-x64
+            os: macos-latest
+            target: x86_64-apple-darwin
+          - label: windows-x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - label: windows-arm64
+            os: windows-latest
+            target: aarch64-pc-windows-msvc
+          - label: linux-x64
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - label: linux-arm64
+            os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux WebKit2GTK dependencies
+        if: startsWith(matrix.label, 'linux-')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Check Tauri Rust Host
+        working-directory: src-tauri
+        run: cargo check --target ${{ matrix.target }}
