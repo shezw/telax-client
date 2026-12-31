@@ -1,0 +1,13 @@
+# telax-client
+# .gitignore    2026-12-31
+#
+# @link    : https://github.com/shezw/telax-client
+# @author  : shezw
+# @email   : hello@shezw.com
+
+.agent/
+.DS_Store
+node_modules/
+dist/
+*.astp
+src-tauri/target/
