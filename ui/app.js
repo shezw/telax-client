@@ -52,7 +52,12 @@
     ]
   };
 
+  const savedTheme = (localStorage.getItem("telax_theme") || "e").toLowerCase();
+  const initTheme = ["e", "b", "d"].includes(savedTheme) ? savedTheme : "e";
+  document.documentElement.dataset.theme = initTheme;
+
   const state = {
+    theme: initTheme,
     hubBase: window.location.protocol.startsWith("http") ? window.location.origin : "http://127.0.0.1:8788",
     role: "owner",
     projectId: "proj_default",
@@ -77,7 +82,7 @@
   };
 
   const $ = (id) => document.getElementById(id);
-  const px = (name, sz = 14) => (window.pxIcon ? window.pxIcon(name, sz) : "");
+  const px = (name, sz = 14) => (window.themeIcon ? window.themeIcon(name, sz) : (window.pxIcon ? window.pxIcon(name, sz) : ""));
 
   function toast(msg) {
     const el = $("toastBanner");
@@ -117,6 +122,34 @@
 
     const rt = window.TelaHost ? window.TelaHost.runtimeKind().toUpperCase() : "WEB";
     $("hostRuntimeLabel").textContent = `HOST:${rt} // v1.0`;
+    renderSkinSwitcher();
+  }
+
+  function renderSkinSwitcher() {
+    const box = $("skinSwitchBox");
+    if (!box) return;
+    const skins = [
+      { key: "e", label: "E 矩阵", color: "#c4f82a" },
+      { key: "b", label: "B 清透", color: "#ff5520" },
+      { key: "d", label: "D 玻璃", color: "#10b981" }
+    ];
+    box.innerHTML = skins.map((s) => `
+      <button class="skin-btn ${state.theme === s.key ? "active" : ""}" type="button" data-skin="${s.key}">
+        <span class="skin-dot" style="background:${state.theme === s.key ? "currentColor" : s.color};"></span>
+        <span>${s.label}</span>
+      </button>
+    `).join("");
+    box.querySelectorAll("[data-skin]").forEach((b) => {
+      b.onclick = () => {
+        state.theme = b.dataset.skin;
+        document.documentElement.dataset.theme = state.theme;
+        try { localStorage.setItem("telax_theme", state.theme); } catch (_) {}
+        mountStaticIcons();
+        renderTopDomains();
+        renderSubNav();
+        if (state.viewport3d) requestAnimationFrame(() => state.viewport3d.draw());
+      };
+    });
   }
 
   function renderTopDomains() {

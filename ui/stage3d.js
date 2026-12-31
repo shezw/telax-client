@@ -13,10 +13,20 @@
 */
 
 // Zero-dependency deterministic 3D Pose Director & Low-Poly Mesh Viewport renderer.
-// Uses standard HTML5 Canvas 2D perspective projection so it runs at 60-120fps across
-// Tauri WebView, Browser, AND Aster's pure-C11 Roman Canvas 2D backend without 600KB Three.js bloat.
+// Adapts automatically across Style E (Volt Matrix), Style B (Crisp Daylight Air), and Style D (Tahoe Spatial Glass).
 (() => {
   "use strict";
+
+  function themePalette() {
+    const th = document.documentElement.dataset.theme || "e";
+    if (th === "b") {
+      return { th, bg0: "#f9fbff", bg1: "#e9f0f8", grid: "rgba(2, 132, 199, 0.16)", accent: "#ff5520", cyan: "#0284c7", joint: "#0f172a" };
+    }
+    if (th === "d") {
+      return { th, bg0: "#071019", bg1: "#04080d", grid: "rgba(16, 185, 129, 0.20)", accent: "#10b981", cyan: "#38bdf8", joint: "#f1f5f9" };
+    }
+    return { th: "e", bg0: "#08090b", bg1: "#08090b", grid: "rgba(196, 248, 42, 0.18)", accent: "#c4f82a", cyan: "#38bdf8", joint: "#eef1f6" };
+  }
 
   function projectPoint(p, yaw, pitch, dist, cx, cy, fovScale) {
     const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
@@ -59,9 +69,9 @@
       draw();
     }, { passive: false });
 
-    function drawFloorGrid(ctx, w, h, scale) {
+    function drawFloorGrid(ctx, w, h, scale, pal) {
       const cx = w / 2, cy = h * 0.56;
-      ctx.strokeStyle = "rgba(77, 94, 34, 0.42)";
+      ctx.strokeStyle = pal.grid;
       ctx.lineWidth = 1;
       for (let i = -4; i <= 4; i++) {
         const a = projectPoint([i * 0.5, -1.0, -2.0], yaw, pitch, dist, cx, cy, scale);
@@ -74,7 +84,7 @@
       }
     }
 
-    function drawPoseRig(ctx, w, h, scale) {
+    function drawPoseRig(ctx, w, h, scale, pal) {
       const cx = w / 2, cy = h * 0.54;
       const joints = {
         pelvis: [0, -0.1, 0],
@@ -96,7 +106,7 @@
         ["pelvis", "lKnee"], ["lKnee", "lFoot"],
         ["pelvis", "rKnee"], ["rKnee", "rFoot"]
       ];
-      ctx.strokeStyle = "#c4f82a";
+      ctx.strokeStyle = pal.accent;
       ctx.lineWidth = 3;
       bones.forEach(([k1, k2]) => {
         const p1 = projectPoint(joints[k1], yaw, pitch, dist, cx, cy, scale);
@@ -105,13 +115,13 @@
       });
       Object.keys(joints).forEach((k) => {
         const p = projectPoint(joints[k], yaw, pitch, dist, cx, cy, scale);
-        ctx.fillStyle = k === "head" ? "#38bdf8" : "#eef1f6";
+        ctx.fillStyle = k === "head" ? pal.cyan : pal.joint;
         const r = k === "head" ? 9 : 4;
         ctx.fillRect(Math.round(p[0] - r), Math.round(p[1] - r), r * 2, r * 2);
       });
     }
 
-    function drawLowPolyMesh(ctx, w, h, scale) {
+    function drawLowPolyMesh(ctx, w, h, scale, pal) {
       const cx = w / 2, cy = h * 0.52;
       const verts = [
         [0, 0.95, 0],
@@ -130,11 +140,16 @@
         ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]);
         ctx.closePath();
         if (wireMode !== "wire_only") {
-          const shade = 22 + (idx * 7) % 34;
-          ctx.fillStyle = `rgba(${shade}, ${shade + 10}, ${shade + 18}, 0.88)`;
+          if (pal.th === "b") {
+            const v = 224 + (idx * 5) % 26;
+            ctx.fillStyle = `rgba(${v}, ${Math.min(255, v + 5)}, ${Math.min(255, v + 11)}, 0.92)`;
+          } else {
+            const shade = 22 + (idx * 7) % 34;
+            ctx.fillStyle = `rgba(${shade}, ${shade + 10}, ${shade + 18}, 0.88)`;
+          }
           ctx.fill();
         }
-        ctx.strokeStyle = "#c4f82a";
+        ctx.strokeStyle = pal.accent;
         ctx.lineWidth = 1.4;
         ctx.stroke();
       });
@@ -148,19 +163,23 @@
         canvas.width = w;
         canvas.height = h;
       }
+      const pal = themePalette();
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#08090b";
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, pal.bg0);
+      bg.addColorStop(1, pal.bg1);
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
       const scale = Math.min(w, h) * 0.85;
-      drawFloorGrid(ctx, w, h, scale);
+      drawFloorGrid(ctx, w, h, scale, pal);
       const mode = modeGetter();
       if (mode === "pose3d") {
-        drawPoseRig(ctx, w, h, scale);
+        drawPoseRig(ctx, w, h, scale, pal);
       } else {
-        drawLowPolyMesh(ctx, w, h, scale);
+        drawLowPolyMesh(ctx, w, h, scale, pal);
       }
-      ctx.fillStyle = "#c4f82a";
-      ctx.font = "11px monospace";
+      ctx.fillStyle = pal.accent;
+      ctx.font = "700 11px monospace";
       ctx.fillText(
         mode === "pose3d"
           ? `3D POSE STAGE // YAW ${(yaw * 57.3).toFixed(0)}deg · LMB DRAG ORBIT · WHEEL ZOOM`

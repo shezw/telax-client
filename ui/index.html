@@ -83,8 +83,9 @@
   <div class="subnav" id="subNavStrip">
     <div class="subnav-tabs" id="subNavTabs"></div>
     <div style="display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10.5px;color:var(--text-muted);">
-      <span id="activeSceneTag">SCENE: VIDEO_SWAP</span>
       <span id="toastBanner" style="color:var(--accent);font-weight:700;"></span>
+      <span id="activeSceneTag">SCENE: VIDEO_SWAP</span>
+      <div class="skin-switch" id="skinSwitchBox" aria-label="切换视觉皮肤"></div>
     </div>
   </div>
 
@@ -215,9 +216,9 @@
             <span style="color:var(--cyan);font-weight:700;">GPU.FLEET_TELEMETRY</span>
             <span id="sparkVramLabel" style="color:var(--text-dim);">VRAM 0 / 0 GB</span>
           </div>
-          <svg id="fleetSparkSvg" viewBox="0 0 240 48" preserveAspectRatio="none" style="width:100%;height:52px;background:#060709;border:1px solid var(--border);">
-            <polyline id="sparkVramPoly" points="0,36 240,36" fill="none" stroke="#38bdf8" stroke-width="1.8"/>
-            <polyline id="sparkJobPoly" points="0,44 240,44" fill="none" stroke="#c4f82a" stroke-width="1.6" stroke-dasharray="3,2"/>
+          <svg id="fleetSparkSvg" viewBox="0 0 240 48" preserveAspectRatio="none" style="width:100%;height:52px;background:var(--bg-console);border:1px solid var(--border);border-radius:var(--radius-sm);">
+            <polyline id="sparkVramPoly" points="0,36 240,36" fill="none" stroke="var(--cyan)" stroke-width="1.8"/>
+            <polyline id="sparkJobPoly" points="0,44 240,44" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3,2"/>
           </svg>
           <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9.5px;color:var(--text-muted);">
             <span style="color:var(--cyan);">VRAM_ALLOC</span>
@@ -319,7 +320,7 @@ shot04_sentinel-guard_sunset.mp4</textarea>
     </div>
     <div style="display:grid;grid-template-columns:280px minmax(0,1fr) 320px;flex:1;min-height:0;">
       <div style="border-right:1px solid var(--border);overflow-y:auto;padding:8px;" id="reviewShotsList"></div>
-      <div style="border-right:1px solid var(--border);display:flex;flex-direction:column;background:#050608;">
+      <div style="border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--bg-stage-well);">
         <div style="flex:1;display:grid;place-items:center;padding:12px;" id="reviewPlayerBox"></div>
         <div style="height:38px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;gap:8px;">
           <button class="btn" id="btnStepPrevFrame" type="button">-1/24s 上一帧</button>

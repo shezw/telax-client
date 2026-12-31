@@ -511,6 +511,42 @@
     bootObserver();
   }
 
-  window.TelaPixelIcons = { svg, scanSubtree, PIXEL_GLYPHS };
+  const GEN_ICON_MAP = {
+    brand_t: "spark",
+    video: "video",
+    swap: "video",
+    i2v: "video",
+    t2v: "video",
+    merge: "batch",
+    image: "image",
+    edit: "spark",
+    charsheet: "pose3d",
+    multiref: "image",
+    upscale: "spark",
+    pose3d: "pose3d",
+    mesh3d: "mesh3d",
+    audio: "audio",
+    llm: "llm",
+    terminal: "llm",
+    assets: "assets",
+    disk: "assets",
+    batch: "batch",
+    qa: "qa",
+    play: "spark",
+    plus: "spark",
+    gpu: "gpu",
+    server: "server"
+  };
+
+  function themeSvgOrImg(name, size = 18, explicitTheme = "") {
+    const th = explicitTheme || (typeof document !== "undefined" && document.documentElement.dataset.theme) || "e";
+    if ((th === "b" || th === "d") && GEN_ICON_MAP[name]) {
+      return `<img class="gen-ic" src="./icons/style_${th}/${GEN_ICON_MAP[name]}.png" width="${size}" height="${size}" alt="" style="object-fit:contain;flex-shrink:0;vertical-align:middle;" draggable="false" />`;
+    }
+    return svg(name, size);
+  }
+
+  window.TelaPixelIcons = { svg, themeIcon: themeSvgOrImg, scanSubtree, PIXEL_GLYPHS };
   window.pxIcon = svg;
+  window.themeIcon = themeSvgOrImg;
 })();
